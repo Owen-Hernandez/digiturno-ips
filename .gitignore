@@ -1,0 +1,156 @@
+# ============================================
+# ARCHIVOS SENSIBLES (NO SUBIR A GIT)
+# ============================================
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Bases de datos SQLite
+*.db
+*.sqlite
+*.sqlite3
+database/
+
+# Archivos de configuración local
+config_local.py
+settings_local.py
+
+# ============================================
+# ENTORNO VIRTUAL PYTHON
+# ============================================
+
+# Entorno virtual
+.venv/
+venv/
+env/
+ENV/
+
+# Archivos específicos de entornos virtuales
+pyvenv.cfg
+pip-selfcheck.json
+
+# ============================================
+# ARCHIVOS DE PYTHON (CACHÉ Y COMPILADOS)
+# ============================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# ============================================
+# ARCHIVOS DEL SISTEMA OPERATIVO
+# ============================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ============================================
+# EDITORES Y IDEs
+# ============================================
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# ============================================
+# ARCHIVOS DE FLASK/APLICACIÓN
+# ============================================
+
+# Sesiones de Flask
+flask_session/
+
+# Logs
+*.log
+logs/
+
+# Archivos temporales
+*.tmp
+*.temp
+temp/
+
+# ============================================
+# ARCHIVOS ESPECÍFICOS DE TU PROYECTO
+# ============================================
+
+# Informes generados
+*.xlsx
+*.xls
+*.csv
+
+# Backups
+*.bak
+*.backup
+
+# Subidas de usuario (si las hubiera)
+uploads/
+media/
+static/uploads/

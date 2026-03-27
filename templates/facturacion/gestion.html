@@ -1,0 +1,388 @@
+{% extends "facturacion/base.html" %}
+
+{% block content %}
+<div class="table-container" style="background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 40px;">
+    <div class="table-header" style="background: var(--primary-color); color: white; padding: 24px; border-bottom: 3px solid rgba(255,255,255,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0; display: flex; align-items: center; gap: 14px; font-size: 1.5em;">
+                <i class="fas fa-cogs" style="font-size: 1.3em;"></i> 
+                Gestión de Facturas
+            </h2>
+            <span class="badge" style="background: var(--warning-color); color: white; padding: 8px 20px; border-radius: 20px; font-size: 1em; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                {{ facturas_activas|length }} facturas
+            </span>
+        </div>
+    </div>
+    
+    {% if facturas_activas %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0;">
+            <thead style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <tr>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 60px;">ID</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 120px;">Cédula/NIT</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 180px;">Cliente</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 100px;">Ticket</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 120px;">Tipo</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 80px;">Hora</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 100px;">Estado</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 180px;">Observaciones</th>
+                    <th style="padding: 16px 12px; text-align: left; font-weight: 700; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 0.9em; width: 320px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for factura in facturas_activas|reverse %}
+                <tr style="transition: all 0.2s ease; border-bottom: 1px solid #f1f3f4;">
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; font-weight: 600; color: #495057; background: #fafbfc; width: 60px;">#{{ factura.id }}</td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; font-family: 'Monaco', 'Menlo', monospace; font-size: 0.85em; color: #2c3e50; background: #fafbfc; width: 120px;">{{ factura.cedula }}</td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; font-weight: 600; color: #34495e; background: #fafbfc; width: 180px; font-size: 0.9em;">{{ factura.nombre }}</td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; background: #fafbfc; width: 100px;">
+                        <span style="font-weight: 800; font-size: 1em; color: var(--primary-color); white-space: nowrap; display: inline-block;">
+                            {{ factura.numero }}
+                        </span>
+                    </td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; background: #fafbfc; width: 120px;">
+                        <span class="area-badge" style="padding: 5px 10px; border-radius: 18px; font-size: 0.8em; font-weight: 700; display: inline-block; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); color: #0d47a1; border: 1px solid #90caf9; box-shadow: 0 2px 4px rgba(0,0,0,0.05); white-space: nowrap;">
+                            {{ factura.area }}
+                        </span>
+                    </td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; color: #7b8a8b; font-weight: 500; background: #fafbfc; width: 80px; font-size: 0.9em;">{{ factura.fecha_creacion.strftime('%H:%M') }}</td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; background: #fafbfc; width: 100px;">
+                        {% if factura.estado == 'Pendiente' %}
+                        <span class="status-badge" style="padding: 6px 12px; border-radius: 18px; font-size: 0.8em; font-weight: 700; display: inline-block; background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); color: #856404; border: 1px solid #ffeaa7; box-shadow: 0 2px 4px rgba(0,0,0,0.05); white-space: nowrap;">
+                            ⏳ {{ factura.estado }}
+                        </span>
+                        {% elif factura.estado == 'Llamado' %}
+                        <span class="status-badge" style="padding: 6px 12px; border-radius: 18px; font-size: 0.8em; font-weight: 700; display: inline-block; background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); color: #155724; border: 1px solid #c3e6cb; box-shadow: 0 2px 4px rgba(0,0,0,0.05); white-space: nowrap;">
+                            🔊 {{ factura.estado }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; max-width: 180px; background: #fafbfc; width: 180px;">
+                        {% if factura.observaciones %}
+                        <div style="background: linear-gradient(135deg, #e8f5e9 0%, #d5eed9 100%); padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--success-color); font-size: 0.85em; line-height: 1.3; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                            <i class="fas fa-sticky-note" style="color: var(--success-color); margin-right: 4px; font-size: 0.9em;"></i> 
+                            <span style="color: #2e7d32;">{{ factura.observaciones[:40] }}{% if factura.observaciones|length > 40 %}...{% endif %}</span>
+                        </div>
+                        {% else %}
+                        <span style="color: #bdc3c7; font-size: 0.85em; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; background: #f8f9fa; border-radius: 5px;">
+                            <i class="far fa-sticky-note" style="font-size: 0.9em;"></i> Sin observaciones
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 16px 12px; border-bottom: 1px solid #f1f3f4; background: #fafbfc; width: 320px;">
+                        <div class="action-buttons" style="display: flex; gap: 5px; flex-wrap: nowrap; align-items: center; justify-content: flex-start;">
+                            {% if factura.estado == 'Pendiente' %}
+                            <a href="{{ url_for('facturacion_llamar', id=factura.id) }}" style="display: inline-block; text-decoration: none;">
+                                <button class="btn" style="padding: 8px 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; display: flex; align-items: center; gap: 3px; font-size: 0.8em; background: linear-gradient(135deg, var(--secondary-color) 0%, #4a6fa5 100%); color: white; white-space: nowrap; min-width: 70px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <i class="fas fa-bullhorn"></i> Llamar
+                                </button>
+                            </a>
+                            
+                            {% elif factura.estado == 'Llamado' %}
+                            <!-- Botón para Atender -->
+                            <button class="btn btn-atender-factura" data-factura-id="{{ factura.id }}" data-factura-numero="{{ factura.numero }}" style="padding: 8px 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; display: flex; align-items: center; gap: 3px; font-size: 0.8em; background: linear-gradient(135deg, var(--success-color) 0%, #27ae60 100%); color: white; white-space: nowrap; min-width: 75px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                <i class="fas fa-check"></i> Atender
+                            </button>
+                            
+                            <!-- Botón para No Atender -->
+                            <button class="btn btn-no-atender-factura" data-factura-id="{{ factura.id }}" data-factura-numero="{{ factura.numero }}" style="padding: 8px 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; display: flex; align-items: center; gap: 3px; font-size: 0.8em; background: linear-gradient(135deg, var(--danger-color) 0%, #c0392b 100%); color: white; white-space: nowrap; min-width: 85px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                <i class="fas fa-times"></i> No Atendido
+                            </button>
+                            
+                            <!-- Botón para Volver a Llamar -->
+                            <a href="{{ url_for('facturacion_rellamar', id=factura.id) }}" style="display: inline-block; text-decoration: none;">
+                                <button class="btn" style="padding: 8px 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; display: flex; align-items: center; gap: 3px; font-size: 0.8em; background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); color: white; white-space: nowrap; min-width: 85px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <i class="fas fa-redo-alt"></i> Rellamar
+                                </button>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding: 60px 30px; text-align: center; color: #7f8c8b; background: #fafbfc;">
+        <i class="fas fa-check-circle" style="font-size: 4em; margin-bottom: 25px; color: var(--success-color); opacity: 0.8;"></i>
+        <h3 style="font-size: 1.8em; margin-bottom: 15px; color: #2c3e50;">¡Excelente! No hay tickets activos</h3>
+        <p style="font-size: 1.1em; max-width: 500px; margin: 0 auto; line-height: 1.6;">
+            Todos los clientes han sido atendidos o están en proceso de atención.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal para Atender Factura -->
+<div id="modalAtenderFactura" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: white; border-radius: 12px; padding: 35px; max-width: 520px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); border: 1px solid rgba(0,0,0,0.1);">
+        <h3 style="color: var(--success-color); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; font-size: 1.4em; border-bottom: 2px solid #f1f3f4; padding-bottom: 15px;">
+            <i class="fas fa-check-circle"></i> Atender Factura
+        </h3>
+        <p id="texto-atender-factura" style="margin-bottom: 25px; color: #2c3e50; line-height: 1.6; font-size: 1.05em;">
+            ¿Está seguro que desea marcar la factura <strong id="numero-factura-atender" style="color: var(--primary-color); font-size: 1.1em;"></strong> como atendida?
+            <br><br>
+            <span style="color: var(--danger-color); font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px; background: #ffeaea; border-radius: 8px; border-left: 4px solid var(--danger-color);">
+                <i class="fas fa-exclamation-circle"></i> Debe agregar una observación obligatoria.
+            </span>
+        </p>
+        
+        <form id="formAtenderFactura" method="POST">
+            <input type="hidden" id="factura-id-atender" name="factura_id">
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 700; color: #2c3e50; font-size: 1.05em;">
+                    <i class="fas fa-sticky-note" style="color: var(--primary-color);"></i> Observación (obligatoria)
+                </label>
+                <textarea id="observacion-atender" name="observacion" rows="4" style="width: 100%; padding: 14px; border: 2px solid #e1e5e9; border-radius: 8px; font-family: inherit; font-size: 1em; transition: all 0.2s ease; resize: vertical;" required placeholder="Describa brevemente la atención realizada..." onfocus="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 0 0 3px rgba(52, 152, 219, 0.1)'" onblur="this.style.borderColor='#e1e5e9'; this.style.boxShadow='none'"></textarea>
+                <div style="font-size: 0.9em; color: #7f8c8d; margin-top: 8px; display: flex; justify-content: space-between;">
+                    <span>Máximo 500 caracteres</span>
+                    <span id="contador-atender" style="font-weight: 600;">0/500</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #f1f3f4;">
+                <button type="button" class="btn-cancelar-factura" style="padding: 12px 28px; background: #95a5a6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; font-size: 1em; box-shadow: 0 3px 6px rgba(0,0,0,0.1);">
+                    Cancelar
+                </button>
+                <button type="submit" style="padding: 12px 28px; background: linear-gradient(135deg, var(--success-color) 0%, #27ae60 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; font-size: 1em; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 6px rgba(0,0,0,0.1);">
+                    <i class="fas fa-check"></i> Confirmar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para No Atender Factura -->
+<div id="modalNoAtenderFactura" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: white; border-radius: 12px; padding: 35px; max-width: 520px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); border: 1px solid rgba(0,0,0,0.1);">
+        <h3 style="color: var(--danger-color); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; font-size: 1.4em; border-bottom: 2px solid #f1f3f4; padding-bottom: 15px;">
+            <i class="fas fa-times-circle"></i> No Atender Factura
+        </h3>
+        <p id="texto-no-atender-factura" style="margin-bottom: 25px; color: #2c3e50; line-height: 1.6; font-size: 1.05em;">
+            ¿Está seguro que desea marcar la factura <strong id="numero-factura-no-atender" style="color: var(--primary-color); font-size: 1.1em;"></strong> como no atendida?
+            <br><br>
+            <span style="color: var(--danger-color); font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px; background: #ffeaea; border-radius: 8px; border-left: 4px solid var(--danger-color);">
+                <i class="fas fa-exclamation-circle"></i> Debe agregar una observación obligatoria.
+            </span>
+        </p>
+        
+        <form id="formNoAtenderFactura" method="POST">
+            <input type="hidden" id="factura-id-no-atender" name="factura_id">
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 700; color: #2c3e50; font-size: 1.05em;">
+                    <i class="fas fa-sticky-note" style="color: var(--primary-color);"></i> Observación (obligatoria)
+                </label>
+                <textarea id="observacion-no-atender" name="observacion" rows="4" style="width: 100%; padding: 14px; border: 2px solid #e1e5e9; border-radius: 8px; font-family: inherit; font-size: 1em; transition: all 0.2s ease; resize: vertical;" required placeholder="Describa el motivo por el cual no fue atendida..." onfocus="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 0 0 3px rgba(52, 152, 219, 0.1)'" onblur="this.style.borderColor='#e1e5e9'; this.style.boxShadow='none'"></textarea>
+                <div style="font-size: 0.9em; color: #7f8c8d; margin-top: 8px; display: flex; justify-content: space-between;">
+                    <span>Máximo 500 caracteres</span>
+                    <span id="contador-no-atender" style="font-weight: 600;">0/500</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #f1f3f4;">
+                <button type="button" class="btn-cancelar-factura" style="padding: 12px 28px; background: #95a5a6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; font-size: 1em; box-shadow: 0 3px 6px rgba(0,0,0,0.1);">
+                    Cancelar
+                </button>
+                <button type="submit" style="padding: 12px 28px; background: linear-gradient(135deg, var(--danger-color) 0%, #c0392b 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; font-size: 1em; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 6px rgba(0,0,0,0.1);">
+                    <i class="fas fa-check"></i> Confirmar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Modal para Atender Factura
+    const modalAtenderFactura = document.getElementById('modalAtenderFactura');
+    const btnsAtenderFactura = document.querySelectorAll('.btn-atender-factura');
+    const formAtenderFactura = document.getElementById('formAtenderFactura');
+    const numeroFacturaAtender = document.getElementById('numero-factura-atender');
+    const facturaIdAtender = document.getElementById('factura-id-atender');
+    const contadorAtender = document.getElementById('contador-atender');
+    const textareaAtender = document.getElementById('observacion-atender');
+
+    // Modal para No Atender Factura
+    const modalNoAtenderFactura = document.getElementById('modalNoAtenderFactura');
+    const btnsNoAtenderFactura = document.querySelectorAll('.btn-no-atender-factura');
+    const formNoAtenderFactura = document.getElementById('formNoAtenderFactura');
+    const numeroFacturaNoAtender = document.getElementById('numero-factura-no-atender');
+    const facturaIdNoAtender = document.getElementById('factura-id-no-atender');
+    const contadorNoAtender = document.getElementById('contador-no-atender');
+    const textareaNoAtender = document.getElementById('observacion-no-atender');
+
+    // Contador de caracteres para el textarea de Atender
+    textareaAtender.addEventListener('input', function() {
+        const length = this.value.length;
+        contadorAtender.textContent = `${length}/500`;
+        if (length > 500) {
+            contadorAtender.style.color = 'var(--danger-color)';
+        } else if (length > 450) {
+            contadorAtender.style.color = 'var(--warning-color)';
+        } else {
+            contadorAtender.style.color = '#7f8c8d';
+        }
+    });
+
+    // Contador de caracteres para el textarea de No Atender
+    textareaNoAtender.addEventListener('input', function() {
+        const length = this.value.length;
+        contadorNoAtender.textContent = `${length}/500`;
+        if (length > 500) {
+            contadorNoAtender.style.color = 'var(--danger-color)';
+        } else if (length > 450) {
+            contadorNoAtender.style.color = 'var(--warning-color)';
+        } else {
+            contadorNoAtender.style.color = '#7f8c8d';
+        }
+    });
+
+    // Abrir modal para Atender Factura
+    btnsAtenderFactura.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const facturaId = this.getAttribute('data-factura-id');
+            const facturaNumero = this.getAttribute('data-factura-numero');
+            
+            facturaIdAtender.value = facturaId;
+            numeroFacturaAtender.textContent = facturaNumero;
+            modalAtenderFactura.style.display = 'flex';
+            
+            // Limpiar y enfocar el textarea
+            textareaAtender.value = '';
+            contadorAtender.textContent = '0/500';
+            contadorAtender.style.color = '#7f8c8d';
+            textareaAtender.focus();
+        });
+    });
+
+    // Abrir modal para No Atender Factura
+    btnsNoAtenderFactura.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const facturaId = this.getAttribute('data-factura-id');
+            const facturaNumero = this.getAttribute('data-factura-numero');
+            
+            facturaIdNoAtender.value = facturaId;
+            numeroFacturaNoAtender.textContent = facturaNumero;
+            modalNoAtenderFactura.style.display = 'flex';
+            
+            // Limpiar y enfocar el textarea
+            textareaNoAtender.value = '';
+            contadorNoAtender.textContent = '0/500';
+            contadorNoAtender.style.color = '#7f8c8d';
+            textareaNoAtender.focus();
+        });
+    });
+
+    // Cerrar modales
+    const btnCancelarFactura = document.querySelectorAll('.btn-cancelar-factura');
+    btnCancelarFactura.forEach(btn => {
+        btn.addEventListener('click', function() {
+            modalAtenderFactura.style.display = 'none';
+            modalNoAtenderFactura.style.display = 'none';
+        });
+    });
+
+    // Cerrar modal al hacer clic fuera
+    window.addEventListener('click', function(event) {
+        if (event.target === modalAtenderFactura) {
+            modalAtenderFactura.style.display = 'none';
+        }
+        if (event.target === modalNoAtenderFactura) {
+            modalNoAtenderFactura.style.display = 'none';
+        }
+    });
+
+    // Enviar formulario para Atender Factura
+    formAtenderFactura.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const observacion = textareaAtender.value.trim();
+        if (!observacion) {
+            alert('Por favor, ingrese una observación');
+            textareaAtender.focus();
+            return;
+        }
+        
+        if (observacion.length > 500) {
+            alert('La observación no puede exceder los 500 caracteres');
+            textareaAtender.focus();
+            return;
+        }
+        
+        const facturaId = facturaIdAtender.value;
+        const formData = new FormData(this);
+        
+        // Mostrar indicador de carga
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+        submitBtn.disabled = true;
+        
+        fetch(`/facturacion/atender/${facturaId}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al procesar la solicitud');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Enviar formulario para No Atender Factura
+    formNoAtenderFactura.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const observacion = textareaNoAtender.value.trim();
+        if (!observacion) {
+            alert('Por favor, ingrese una observación');
+            textareaNoAtender.focus();
+            return;
+        }
+        
+        if (observacion.length > 500) {
+            alert('La observación no puede exceder los 500 caracteres');
+            textareaNoAtender.focus();
+            return;
+        }
+        
+        const facturaId = facturaIdNoAtender.value;
+        const formData = new FormData(this);
+        
+        // Mostrar indicador de carga
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+        submitBtn.disabled = true;
+        
+        fetch(`/facturacion/no_atender/${facturaId}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al procesar la solicitud');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+{% endblock %}

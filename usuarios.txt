@@ -1,0 +1,25 @@
+CARGAR INTERFAZ DESDE PC O ANDROID CONECTADO A LA MISMA RED
+http://127.0.0.1:5000
+
+
+
+USUARIOS DEL SISTEMA - IPS ENLACE DOS
+Generado desde el código fuente del sistema
+
+ADMINISTRADORES (1 usuario)
+admin / admin123
+
+GENERADORES DE TURNOS (1 usuario)
+generador / generador123
+
+FACTURACIÓN (3 usuarios)
+fact1 / fact123
+
+fact2 / fact123
+
+fact3 / fact123
+
+AGENDAMIENTO (2 usuarios)
+agenda1 / agenda123
+
+agenda2 / agenda123

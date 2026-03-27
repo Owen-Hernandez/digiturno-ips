@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantalla TV - IPS Enlace Dos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #0056a6;
+            --secondary-color: #003366;
+            --accent-color: #0099cc;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --turno-color: #3498db;
+            --factura-color: #e74c3c;
+            --dark-bg: #0d1117;
+            --card-bg: #1c2128;
+            --text-light: #ffffff;
+            --text-gray: #8b949e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Contenedor principal */
+        .tv-container {
+            width: 100%;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: 80px 1fr 60px;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        /* Header simplificado */
+        .tv-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2em;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: white;
+            line-height: 1.2;
+        }
+
+        .logo-text p {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .reloj {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+        }
+
+        /* CONTENIDO PRINCIPAL - AJUSTADO: 55% carrusel, 45% video */
+        .main-content {
+            display: grid;
+            grid-template-columns: 55% 45%;
+            gap: 10px;
+            height: 100%;
+        }
+
+        /* CARRUSEL DE TURNOS - MÁS COMPACTO */
+        .carousel-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title i {
+            font-size: 1.3em;
+            color: var(--accent-color);
+        }
+
+        .section-title h2 {
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        /* Contenedor del carrusel */
+        .carousel-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Tarjetas del carrusel */
+        .carousel-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* TARJETA INDIVIDUAL - MÁS COMPACTA */
+        .turno-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s ease;
+            z-index: 1;
+        }
+
+        .turno-card.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 3;
+        }
+
+        .turno-card.prev {
+            opacity: 0.3;
+            transform: translateX(-100%);
+            z-index: 2;
+        }
+
+        .turno-card.next {
+            opacity: 0.3;
+            transform: translateX(100%);
+            z-index: 2;
+        }
+
+        .turno-card.hidden {
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* Indicadores del carrusel */
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: var(--accent-color);
+            transform: scale(1.2);
+        }
+
+        /* Estilos de la tarjeta - MÁS COMPACTOS */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .turno-number-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .turno-number {
+            font-size: 2.2em;
+            font-weight: 900;
+            color: var(--turno-color);
+        }
+
+        .turno-card.tipo-factura .turno-number {
+            color: var(--factura-color);
+        }
+
+        .turno-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8em;
+            background: var(--turno-color);
+            color: white;
+        }
+
+        .turno-card.tipo-factura .turno-badge {
+            background: var(--factura-color);
+        }
+
+        .area-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Contenido principal de la tarjeta - MÁS COMPACTO */
+        .card-main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        .paciente-info, .servicio-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-icon {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1em;
+            color: var(--accent-color);
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.75em;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        /* CONSULTORIO - MÁS COMPACTO */
+        .consultorio-container {
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.2);
+        }
+
+        .consultorio-icon {
+            font-size: 1.5em;
+            color: white;
+        }
+
+        .consultorio-info {
+            flex: 1;
+        }
+
+        .consultorio-label {
+            font-size: 0.8em;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 6px;
+        }
+
+        .consultorio-value {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: white;
+            line-height: 1.2;
+        }
+
+        /* Estado vacío */
+        .empty-state {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-gray);
+        }
+
+        .empty-state i {
+            font-size: 3em;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            font-weight: 300;
+        }
+
+        /* SECCIÓN DE VIDEOS - MÁS GRANDE */
+        .video-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .video-container {
+            flex: 1;
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* VIDEO - AHORA SE VE COMPLETO */
+        .video-player {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .video-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        }
+
+        .video-title {
+            font-size: 0.95em;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .video-subtitle {
+            font-size: 0.8em;
+            color: var(--text-gray);
+        }
+
+        /* Footer */
+        .tv-footer {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .footer-message {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .footer-message i {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .audio-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75em;
+            opacity: 0.9;
+        }
+
+        /* Mensaje de rellamada */
+        .rellamada-alert {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--warning-color);
+            color: #000;
+            padding: 8px 15px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+            animation: bounce 1s infinite;
+            display: none;
+            font-size: 0.85em;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Audio overlay */
+        .audio-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .audio-icon {
+            font-size: 3.5em;
+            color: var(--accent-color);
+            animation: pulse 2s infinite;
+        }
+
+        .audio-message {
+            text-align: center;
+            max-width: 380px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .audio-message h2 {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+
+        .audio-message p {
+            color: var(--text-gray);
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .audio-button {
+            background: var(--accent-color);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .audio-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 153, 204, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 350px;
+            }
+            
+            .carousel-section, .video-section {
+                height: 100%;
+            }
+            
+            .video-player {
+                object-fit: contain;
+            }
+        }
+
+        @media (max-height: 800px) {
+            .turno-card {
+                padding: 15px;
+            }
+            
+            .card-main-content {
+                gap: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .paciente-info, .servicio-info {
+                gap: 12px;
+            }
+            
+            .consultorio-container {
+                padding: 12px;
+            }
+            
+            .consultorio-value {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay de audio -->
+    <div id="audio-overlay" class="audio-overlay">
+        <div class="audio-icon">
+            <i class="fas fa-volume-up"></i>
+        </div>
+        <div class="audio-message">
+            <h2>Activar Sonidos del Sistema</h2>
+            <p>Para escuchar los anuncios de turnos, active los sonidos haciendo clic en el botón de abajo.</p>
+            <button id="activate-audio" class="audio-button">
+                <i class="fas fa-play"></i> Activar Sonidos
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="tv-container">
+        <!-- Header -->
+        <div class="tv-header">
+            <div class="logo-container">
+                <i class="fas fa-hospital-alt logo-icon"></i>
+                <div class="logo-text">
+                    <h1>IPS Enlace Dos</h1>
+                    <p>Sistema de Turnos y Facturación</p>
+                </div>
+            </div>
+            
+            <div class="header-info">
+                <div class="reloj" id="reloj">--:--:--</div>
+                <div class="connection-status">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="connection-text">Conectando...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <div class="main-content">
+            <!-- Carrusel de turnos -->
+            <div class="carousel-section">
+                <div class="section-title">
+                    <i class="fas fa-bell"></i>
+                    <h2>Turnos Activos</h2>
+                </div>
+
+                <!-- Alerta de rellamada -->
+                <div class="rellamada-alert" id="mensaje-rellamada">
+                    <i class="fas fa-redo-alt"></i>
+                    <span>¡RELLAMADA EN CURSO!</span>
+                </div>
+
+                <!-- Contenedor del carrusel -->
+                <div class="carousel-container">
+                    <div class="carousel-track" id="carousel-track">
+                        {% if turnos %}
+                            {% for turno in turnos %}
+                            <div class="turno-card tipo-{{ turno.tipo|default('turno') }} {% if loop.first %}active{% elif loop.index == 2 %}next{% elif loop.index == turnos|length %}prev{% else %}hidden{% endif %}" 
+                                 data-index="{{ loop.index0 }}"
+                                 data-turno="{{ turno.numero }}">
+                                <!-- Header de la tarjeta -->
+                                <div class="card-header">
+                                    <div class="turno-number-container">
+                                        <div class="turno-number">{{ turno.numero }}</div>
+                                        <div class="turno-badge">
+                                            {% if turno.tipo == 'factura' %}FACTURA{% else %}TURNO{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="area-tag">
+                                        <i class="fas fa-stethoscope"></i>
+                                        <span>{{ turno.area }}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Contenido principal -->
+                                <div class="card-main-content">
+                                    <!-- Información del paciente -->
+                                    <div class="paciente-info">
+                                        <div class="info-row">
+                                            <div class="info-icon">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="info-content">
+                                                <div class="info-label">PACIENTE</div>
+                                                <div class="info-value">{{ turno.nombre }}</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="info-row">
+                                            <div class="info-icon">
+                                                <i class="fas fa-clock"></i>
+                                            </div>
+                                            <div class="info-content">
+                                                <div class="info-label">HORA DE REGISTRO</div>
+                                                <div class="info-value">{{ turno.hora }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Información del servicio -->
+                                    <div class="servicio-info">
+                                        <div class="info-row">
+                                            <div class="info-icon">
+                                                {% if turno.tipo == 'factura' %}
+                                                <i class="fas fa-file-invoice-dollar"></i>
+                                                {% else %}
+                                                <i class="fas fa-clipboard-check"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="info-content">
+                                                <div class="info-label">TIPO DE SERVICIO</div>
+                                                <div class="info-value">
+                                                    {% if turno.tipo == 'factura' %}Facturación{% else %}Atención Médica{% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="info-row">
+                                            <div class="info-icon">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </div>
+                                            <div class="info-content">
+                                                <div class="info-label">ESTADO ACTUAL</div>
+                                                <div class="info-value" style="color: #28a745;">EN LLAMADO</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Consultorio -->
+                                <div class="consultorio-container">
+                                    <div class="consultorio-icon">
+                                        <i class="fas fa-door-open"></i>
+                                    </div>
+                                    <div class="consultorio-info">
+                                        <div class="consultorio-label">DIRÍJASE A</div>
+                                        <div class="consultorio-value">
+                                            {% if turno.tipo == 'factura' %}
+                                            RECEPCIÓN
+                                            {% else %}
+                                            AGENDAMIENTO
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Estado vacío -->
+                            <div class="empty-state">
+                                <i class="fas fa-clock"></i>
+                                <h3>ESPERANDO TURNOS</h3>
+                                <p>El sistema está listo para mostrar turnos activos</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Indicadores del carrusel -->
+                <div class="carousel-indicators" id="carousel-indicators">
+                    {% if turnos %}
+                        {% for turno in turnos %}
+                        <div class="indicator {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}"></div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sección de videos -->
+            <div class="video-section">
+                <div class="section-title">
+                    <i class="fas fa-video"></i>
+                    <h2>Videos Informativos</h2>
+                </div>
+                
+                <div class="video-container" id="videos-container">
+                    <!-- Video 1 -->
+                    <video id="video1" class="video-player" preload="auto" muted playsinline>
+                        <source src="/static/videos/video1.mp4" type="video/mp4">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                    
+                    <!-- Video 2 -->
+                    <video id="video2" class="video-player" preload="auto" muted playsinline style="display: none;">
+                        <source src="/static/videos/video2.mp4" type="video/mp4">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                    
+                    <!-- Video 3 -->
+                    <video id="video3" class="video-player" preload="auto" muted playsinline style="display: none;">
+                        <source src="/static/videos/video3.mp4" type="video/mp4">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                    
+                    <!-- Overlay del video -->
+                    <div class="video-overlay">
+                        <div class="video-title" id="video-title">IPS Enlace Dos</div>
+                        <div class="video-subtitle" id="video-subtitle">Cuidando tu salud con excelencia</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="tv-footer">
+            <div class="footer-message">
+                <i class="fas fa-heartbeat"></i>
+                <span>SU SALUD ES NUESTRA PRIORIDAD • ATENTO A SU TURNO</span>
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            
+            <div class="audio-notice">
+                <i class="fas fa-volume-up"></i>
+                <span>Escuche el anuncio por altavoces</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio para turnos -->
+    <audio id="sonido-turno" preload="auto">
+        <source src="/static/sounds/turno.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ========== VARIABLES GLOBALES ==========
+            const audioOverlay = document.getElementById('audio-overlay');
+            const activateAudioBtn = document.getElementById('activate-audio');
+            const statusDot = document.getElementById('status-dot');
+            const connectionText = document.getElementById('connection-text');
+            const reloj = document.getElementById('reloj');
+            const sonidoTurno = document.getElementById('sonido-turno');
+            const mensajeRellamada = document.getElementById('mensaje-rellamada');
+            const carouselTrack = document.getElementById('carousel-track');
+            const carouselIndicators = document.getElementById('carousel-indicators');
+            
+            let audioListo = false;
+            let currentIndex = 0;
+            let turnos = [];
+            let autoRotateInterval;
+            const ROTATION_INTERVAL = 5000;
+            const MAX_TURNOS = 5;
+
+            // ========== INICIALIZAR TURNOS EXISTENTES ==========
+            function inicializarTurnosExistentes() {
+                const cards = carouselTrack.querySelectorAll('.turno-card:not(.empty-state)');
+                turnos = Array.from(cards).map(card => ({
+                    elemento: card,
+                    numero: card.getAttribute('data-turno'),
+                    index: parseInt(card.getAttribute('data-index'))
+                }));
+                
+                if (turnos.length > 0) {
+                    mostrarTarjeta(0);
+                    iniciarRotacionAutomatica();
+                    actualizarIndicadores();
+                }
+            }
+
+            // ========== ACTIVACIÓN DE AUDIO ==========
+            function activarAudio() {
+                if (audioListo) return;
+                
+                console.log('🎵 Activando audio...');
+                
+                sonidoTurno.volume = 0.6;
+                sonidoTurno.play().then(() => {
+                    console.log('✅ Audio activado');
+                    sonidoTurno.pause();
+                    sonidoTurno.currentTime = 0;
+                    audioListo = true;
+                    
+                    audioOverlay.style.opacity = '0';
+                    setTimeout(() => {
+                        audioOverlay.style.display = 'none';
+                    }, 500);
+                    
+                }).catch(error => {
+                    console.log('⚠️ Error al activar audio:', error);
+                });
+            }
+
+            activateAudioBtn.addEventListener('click', activarAudio);
+            document.addEventListener('click', activarAudio);
+
+            // ========== WEBSOCKET ==========
+            const socket = io();
+            
+            socket.on('connect', function() {
+                console.log('✅ Conectado al servidor WebSocket');
+                statusDot.classList.add('connected');
+                connectionText.textContent = 'Conectado';
+            });
+            
+            socket.on('disconnect', function() {
+                console.log('❌ Desconectado del servidor');
+                statusDot.classList.remove('connected');
+                connectionText.textContent = 'Reconectando...';
+            });
+
+            // ========== MANEJO DE NUEVOS TURNOS ==========
+            socket.on('nuevo_turno_llamado', function(turnoData) {
+                console.log('🎯 Nuevo turno llamado:', turnoData);
+                
+                if (audioListo) {
+                    sonidoTurno.currentTime = 0;
+                    sonidoTurno.play().catch(console.error);
+                }
+                
+                if (turnoData.es_rellamada) {
+                    mensajeRellamada.style.display = 'flex';
+                    setTimeout(() => {
+                        mensajeRellamada.style.display = 'none';
+                    }, 5000);
+                }
+                
+                agregarNuevoTurno(turnoData);
+            });
+
+            // ========== FUNCIÓN PARA AGREGAR NUEVO TURNO ==========
+            function agregarNuevoTurno(turnoData) {
+                const tipo = turnoData.tipo || 'turno';
+                
+                const emptyState = carouselTrack.querySelector('.empty-state');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+                
+                const nuevaTarjeta = document.createElement('div');
+                nuevaTarjeta.className = `turno-card tipo-${tipo} active`;
+                nuevaTarjeta.setAttribute('data-turno', turnoData.numero);
+                nuevaTarjeta.setAttribute('data-index', 0);
+                
+                nuevaTarjeta.innerHTML = `
+                    <div class="card-header">
+                        <div class="turno-number-container">
+                            <div class="turno-number" style="color: ${tipo === 'factura' ? '#e74c3c' : '#3498db'}">${turnoData.numero}</div>
+                            <div class="turno-badge" style="background: ${tipo === 'factura' ? '#e74c3c' : '#3498db'}">
+                                ${tipo === 'factura' ? 'FACTURA' : 'TURNO'}
+                            </div>
+                        </div>
+                        <div class="area-tag">
+                            <i class="fas fa-stethoscope"></i>
+                            <span>${turnoData.area}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-main-content">
+                        <div class="paciente-info">
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">PACIENTE</div>
+                                    <div class="info-value">${turnoData.nombre}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">HORA DE LLAMADO</div>
+                                    <div class="info-value">${turnoData.timestamp}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="servicio-info">
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    ${tipo === 'factura' ? '<i class="fas fa-file-invoice-dollar"></i>' : '<i class="fas fa-clipboard-check"></i>'}
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">TIPO DE SERVICIO</div>
+                                    <div class="info-value">${tipo === 'factura' ? 'Facturación' : 'Atención Médica'}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">ESTADO ACTUAL</div>
+                                    <div class="info-value" style="color: #28a745;">EN LLAMADO</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="consultorio-container">
+                        <div class="consultorio-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div class="consultorio-info">
+                            <div class="consultorio-label">DIRÍJASE A</div>
+                            <div class="consultorio-value">
+                                ${tipo === 'factura' ? 'RECEPCIÓN' : 'AGENDAMIENTO'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                carouselTrack.insertBefore(nuevaTarjeta, carouselTrack.firstChild);
+                
+                const existingCards = carouselTrack.querySelectorAll('.turno-card:not(.empty-state)');
+                existingCards.forEach((card, index) => {
+                    card.setAttribute('data-index', index);
+                });
+                
+                turnos = Array.from(carouselTrack.querySelectorAll('.turno-card:not(.empty-state)')).map((card, index) => ({
+                    elemento: card,
+                    numero: card.getAttribute('data-turno'),
+                    index: index
+                }));
+                
+                if (turnos.length > MAX_TURNOS) {
+                    const ultimaTarjeta = turnos.pop();
+                    ultimaTarjeta.elemento.remove();
+                    turnos = turnos.slice(0, MAX_TURNOS);
+                }
+                
+                mostrarTarjeta(0);
+                
+                clearInterval(autoRotateInterval);
+                iniciarRotacionAutomatica();
+                
+                console.log(`🔄 Total de turnos en carrusel: ${turnos.length}`);
+            }
+
+            // ========== CARRUSEL FUNCTIONS ==========
+            function mostrarTarjeta(index) {
+                if (turnos.length === 0) return;
+                
+                currentIndex = index;
+                if (currentIndex >= turnos.length) currentIndex = 0;
+                if (currentIndex < 0) currentIndex = turnos.length - 1;
+                
+                turnos.forEach((turno, i) => {
+                    const card = turno.elemento;
+                    card.classList.remove('active', 'prev', 'next', 'hidden');
+                    
+                    if (i === currentIndex) {
+                        card.classList.add('active');
+                    } else if (i === (currentIndex - 1 + turnos.length) % turnos.length) {
+                        card.classList.add('prev');
+                    } else if (i === (currentIndex + 1) % turnos.length) {
+                        card.classList.add('next');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+                
+                actualizarIndicadores();
+            }
+
+            function siguienteTarjeta() {
+                if (turnos.length === 0) return;
+                mostrarTarjeta((currentIndex + 1) % turnos.length);
+            }
+
+            function anteriorTarjeta() {
+                if (turnos.length === 0) return;
+                mostrarTarjeta((currentIndex - 1 + turnos.length) % turnos.length);
+            }
+
+            function iniciarRotacionAutomatica() {
+                if (turnos.length <= 1) return;
+                
+                clearInterval(autoRotateInterval);
+                autoRotateInterval = setInterval(() => {
+                    siguienteTarjeta();
+                }, ROTATION_INTERVAL);
+            }
+
+            function actualizarIndicadores() {
+                carouselIndicators.innerHTML = '';
+                
+                const totalIndicators = Math.min(turnos.length, MAX_TURNOS);
+                for (let i = 0; i < totalIndicators; i++) {
+                    const indicator = document.createElement('div');
+                    indicator.className = `indicator ${i === currentIndex ? 'active' : ''}`;
+                    indicator.setAttribute('data-index', i);
+                    indicator.addEventListener('click', () => mostrarTarjeta(i));
+                    carouselIndicators.appendChild(indicator);
+                }
+            }
+
+            // ========== SISTEMA DE VIDEOS CORREGIDO ==========
+            let videoIndex = 0;
+            const videos = [
+                { 
+                    id: 'video1', 
+                    title: 'IPS Enlace Dos', 
+                    subtitle: 'Cuidando tu salud con excelencia',
+                    element: null
+                },
+                { 
+                    id: 'video2', 
+                    title: 'Servicios Especializados', 
+                    subtitle: 'Medicina general, odontología y más',
+                    element: null
+                },
+                { 
+                    id: 'video3', 
+                    title: 'Tu Bienestar es Primero', 
+                    subtitle: 'Comprometidos con tu salud',
+                    element: null
+                }
+            ];
+
+            function inicializarVideos() {
+                console.log('🎬 Inicializando sistema de videos...');
+                
+                // Pausar y resetear todos los videos primero
+                document.querySelectorAll('video').forEach(video => {
+                    video.pause();
+                    video.currentTime = 0;
+                    video.style.display = 'none';
+                });
+                
+                // Inicializar elementos de video
+                videos.forEach((video, index) => {
+                    video.element = document.getElementById(video.id);
+                    
+                    if (!video.element) {
+                        console.error(`❌ Video no encontrado: ${video.id}`);
+                        return;
+                    }
+                    
+                    // Resetear completamente cada video
+                    video.element.pause();
+                    video.element.currentTime = 0;
+                    video.element.load(); // Forzar recarga del video
+                    
+                    // Remover atributo loop si existe
+                    video.element.removeAttribute('loop');
+                    
+                    // Configurar evento para cuando termine el video
+                    video.element.addEventListener('ended', function() {
+                        console.log(`✅ Video ${video.id} terminado, pasando al siguiente`);
+                        siguienteVideo();
+                    });
+                    
+                    // Configurar evento de error
+                    video.element.addEventListener('error', function(e) {
+                        console.error(`❌ Error en video ${video.id}:`, e);
+                        console.log(`⚠️ Pasando al siguiente video en 3 segundos...`);
+                        setTimeout(siguienteVideo, 3000);
+                    });
+                    
+                    console.log(`📹 Video ${video.id} cargado`);
+                });
+                
+                // Reproducir el PRIMER video (índice 0)
+                reproducirVideo(0);
+            }
+
+            function reproducirVideo(indice) {
+                // Asegurarse de que el índice esté en rango
+                if (indice < 0 || indice >= videos.length) {
+                    indice = 0;
+                }
+                
+                videoIndex = indice;
+                
+                // Ocultar todos los videos primero
+                videos.forEach(video => {
+                    if (video.element) {
+                        video.element.style.display = 'none';
+                    }
+                });
+                
+                // Mostrar y reproducir el video seleccionado
+                const videoActual = videos[videoIndex];
+                const videoTitle = document.getElementById('video-title');
+                const videoSubtitle = document.getElementById('video-subtitle');
+                
+                if (videoActual && videoActual.element) {
+                    // Actualizar información del video
+                    videoTitle.textContent = videoActual.title;
+                    videoSubtitle.textContent = videoActual.subtitle;
+                    
+                    // Mostrar el video
+                    videoActual.element.style.display = 'block';
+                    
+                    // Intentar reproducir
+                    console.log(`▶️ Reproduciendo video: ${videoActual.id} (índice: ${videoIndex})`);
+                    
+                    const playPromise = videoActual.element.play();
+                    
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            console.log(`✅ Video ${videoActual.id} reproduciéndose`);
+                        }).catch(error => {
+                            console.error(`❌ Error al reproducir ${videoActual.id}:`, error);
+                            
+                            // Si hay error de autoplay, intentar de nuevo después de interacción
+                            document.addEventListener('click', function intentarReproducirDeNuevo() {
+                                console.log('🖱️ Intento de reproducción por interacción del usuario');
+                                videoActual.element.play().catch(console.error);
+                                document.removeEventListener('click', intentarReproducirDeNuevo);
+                            });
+                            
+                            // Pasar al siguiente video después de 5 segundos si no se puede reproducir
+                            setTimeout(siguienteVideo, 5000);
+                        });
+                    }
+                } else {
+                    console.error('❌ No se pudo encontrar el video');
+                    // Reintentar en 3 segundos con siguiente video
+                    setTimeout(siguienteVideo, 3000);
+                }
+            }
+
+            function siguienteVideo() {
+                const siguienteIndice = (videoIndex + 1) % videos.length;
+                reproducirVideo(siguienteIndice);
+            }
+
+            // Función para reiniciar el sistema de videos si se detiene
+            function monitorearVideos() {
+                setInterval(() => {
+                    const videoActual = videos[videoIndex];
+                    if (videoActual && videoActual.element) {
+                        // Verificar si el video está pausado o terminado
+                        if (videoActual.element.paused && 
+                            !videoActual.element.ended && 
+                            videoActual.element.currentTime > 0) {
+                            console.log('⚠️ Video pausado inesperadamente, reintentando...');
+                            videoActual.element.play().catch(console.error);
+                        }
+                    }
+                }, 5000); // Verificar cada 5 segundos
+            }
+
+            // ========== RELOJ ==========
+            function actualizarReloj() {
+                const ahora = new Date();
+                const horas = ahora.getHours().toString().padStart(2, '0');
+                const minutos = ahora.getMinutes().toString().padStart(2, '0');
+                const segundos = ahora.getSeconds().toString().padStart(2, '0');
+                reloj.textContent = `${horas}:${minutos}:${segundos}`;
+            }
+
+            // ========== INICIALIZACIÓN ==========
+            function inicializarSistema() {
+                // Inicializar turnos existentes
+                inicializarTurnosExistentes();
+                
+                // Iniciar reloj
+                actualizarReloj();
+                setInterval(actualizarReloj, 1000);
+                
+                // Iniciar videos
+                setTimeout(() => {
+                    inicializarVideos();
+                    monitorearVideos();
+                }, 1000); // Esperar 1 segundo para asegurar que todo cargue
+                
+                console.log('🚀 Sistema de pantalla TV inicializado');
+            }
+
+            // Inicializar el sistema
+            inicializarSistema();
+        });
+    </script>
+</body>
+</html>

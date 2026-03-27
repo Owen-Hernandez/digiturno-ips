@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Administración - IPS Enlace Dos{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 0 auto;">
+    <div class="header-panel" style="background: linear-gradient(135deg, #2c3e50, #4a6491); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+        <h1 style="display: flex; align-items: center; gap: 15px;">
+            <i class="fas fa-user-shield"></i> Panel de Administración
+        </h1>
+        <p>Gestión de usuarios y generación de informes del sistema</p>
+    </div>
+
+    <!-- Tarjeta de Cambio de Contraseña -->
+    <div class="card" style="background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 30px; margin-bottom: 30px;">
+        <h2 style="color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-key"></i> Cambiar Contraseña
+        </h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if 'password' in message|lower or 'contraseña' in message|lower or 'usuario' in message|lower or 'permisos' in message|lower %}
+                    <div class="alert alert-{{ category }}" style="padding: 12px; border-radius: 6px; margin-bottom: 20px; background: {% if category == 'success' %}#d4edda{% elif category == 'danger' %}#f8d7da{% else %}#d1ecf1{% endif %}; color: {% if category == 'success' %}#155724{% elif category == 'danger' %}#721c24{% else %}#0c5460{% endif %}; border: 1px solid {% if category == 'success' %}#c3e6cb{% elif category == 'danger' %}#f5c6cb{% else %}#bee5eb{% endif %}; display: flex; align-items: center; gap: 10px;">
+                        {% if category == 'success' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif category == 'danger' %}
+                            <i class="fas fa-exclamation-circle"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle"></i>
+                        {% endif %}
+                        {{ message }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('cambiar_password') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50;">
+                        <i class="fas fa-user"></i> Usuario
+                    </label>
+                    {% if usuario.rol == 'admin' %}
+                    <select name="username" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em;" required>
+                        <option value="">Seleccione un usuario</option>
+                        {% for user in usuarios %}
+                        <option value="{{ user.username }}" {% if user.username == usuario.username %}selected{% endif %}>
+                            {{ user.nombre }} ({{ user.username }}) - {{ user.rol }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% else %}
+                    <input type="text" value="{{ usuario.nombre }} ({{ usuario.username }})" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em; background: #f8f9fa;" readonly>
+                    <input type="hidden" name="username" value="{{ usuario.username }}">
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50;">
+                        <i class="fas fa-lock"></i> Nueva Contraseña
+                    </label>
+                    <input type="password" name="nueva_password" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em;" required minlength="6" placeholder="Mínimo 6 caracteres">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50;">
+                        <i class="fas fa-lock"></i> Confirmar Contraseña
+                    </label>
+                    <input type="password" name="confirmar_password" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em;" required placeholder="Repita la contraseña">
+                </div>
+            </div>
+            
+            <button type="submit" style="padding: 12px 24px; background: linear-gradient(135deg, #3498db, #2980b9); color: white; border: none; border-radius: 6px; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-save"></i> Cambiar Contraseña
+            </button>
+        </form>
+    </div>
+
+    <!-- Tarjeta de Informes (Solo para Admin) -->
+    {% if usuario.rol == 'admin' %}
+    <div class="card" style="background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 30px;">
+        <h2 style="color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-file-excel"></i> Generar Informes en Excel
+        </h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
+            <!-- Solo Informe del Mes Actual -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <h3 style="color: #2c3e50; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-chart-bar"></i> Informe del Mes Actual
+                </h3>
+                <p style="color: #666; margin-bottom: 20px;">
+                    Genera un informe resumen de todas las actividades del mes en curso.
+                    <br><strong>Recomendación:</strong> Descarga este informe al final de cada mes para mantener un registro ordenado.
+                </p>
+                <form action="{{ url_for('generar_informe_excel') }}" method="POST">
+                    <input type="hidden" name="tipo_informe" value="mes_actual">
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50;">
+                            <i class="fas fa-calendar-check"></i> Mes Actual
+                        </label>
+                        <input type="text" value="{{ mes_actual_nombre }} {{ año_actual }}" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em; background: #f8f9fa; font-weight: bold;" readonly>
+                    </div>
+                    <button type="submit" style="padding: 10px 20px; background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-download"></i> Descargar Informe del Mes
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Estadísticas del Mes Actual -->
+        <div style="margin-top: 30px; padding: 20px; background: #e8f4fc; border-radius: 8px; border-left: 4px solid #3498db;">
+            <h3 style="color: #2c3e50; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-calendar-alt"></i> Estadísticas del Mes Actual
+            </h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div style="background: white; padding: 15px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 2em; font-weight: bold; color: #3498db;">{{ turnos_mes }}</div>
+                    <div style="color: #666; font-size: 0.9em;">Turnos este mes</div>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 2em; font-weight: bold; color: #27ae60;">{{ facturas_mes }}</div>
+                    <div style="color: #666; font-size: 0.9em;">Facturas este mes</div>
+                </div>
+            </div>
+            <p style="color: #666; font-size: 0.9em; margin-top: 10px; text-align: center; font-style: italic;">
+                Estadísticas del mes de {{ mes_actual_nombre }} {{ año_actual }}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .alert {
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .alert-info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+</style>
+
+<script>
+    // Establecer fecha de hoy por defecto
+    document.addEventListener('DOMContentLoaded', function() {
+        const fechaInput = document.querySelector('input[type="date"]');
+        if (fechaInput && !fechaInput.value) {
+            const hoy = new Date().toISOString().split('T')[0];
+            fechaInput.value = hoy;
+        }
+    });
+</script>
+{% endblock %}

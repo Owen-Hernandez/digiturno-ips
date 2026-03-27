@@ -1,0 +1,98 @@
+{% extends "facturacion/base.html" %}
+
+{% block title %}Registro de Facturas - IPS Enlace Dos{% endblock %}
+
+{% block content %}
+    {% if error %}
+    <div class="error-card">
+        <i class="fas fa-exclamation-circle" style="font-size: 1.5em;"></i>
+        <div>
+            <strong>Error:</strong> {{ mensaje_error }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h2><i class="fas fa-user-plus"></i> Registro de Cliente</h2>
+        <p style="color: #7f8c8d; margin-bottom: 25px;">
+            Complete los datos para generar un ticket
+        </p>
+
+        <form action="{{ url_for('facturacion_generar') }}" method="POST">
+            <div class="form-group">
+                <label for="cedula"><i class="fas fa-id-card"></i> Número De Cédula</label>
+                <input type="text" id="cedula" name="cedula" required 
+                       placeholder="Ingrese su número de identificación">
+            </div>
+
+            <div class="form-group">
+                <label for="nombre"><i class="fas fa-user"></i> Nombre Completo</label>
+                <input type="text" id="nombre" name="nombre" required 
+                       placeholder="Ingrese su nombre y apellidos">
+            </div>
+
+            <div class="form-group">
+                <label for="area"><i class="fas fa-stethoscope"></i> Área De Especialidad</label>
+                <select id="area" name="area" required>
+                    <option value="">Seleccione el área</option>
+                    <option value="Medicina General">👨‍⚕️ Medicina General</option>
+                    <option value="Odontología">🦷 Odontología</option>
+                    <option value="Laboratorio">🧪 Laboratorio Clínico</option>
+                    <option value="Farmacia">💊 Farmacia</option>
+                    <option value="Radiografía">📷 Radiografía</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-file-invoice-dollar"></i> Generar Ticket
+            </button>
+        </form>
+    </div>
+
+    {% if factura_generada %}
+    <div class="success-card">
+        <h3><i class="fas fa-check-circle"></i> ¡Ticket Generado Exitosamente!</h3>
+        
+        <div class="factura-number">
+            {{ numero_factura }}
+        </div>
+        
+        <p style="margin-bottom: 20px; font-size: 1.1em;">
+            Su ticket ha sido registrado en nuestro sistema
+        </p>
+        
+        <div class="cliente-info">
+            <div class="info-item">
+                <span class="info-label">Cliente:</span>
+                <span>{{ nombre }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Cédula/NIT:</span>
+                <span>{{ cedula }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Área:</span>
+                <span>{{ area }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Hora de registro:</span>
+                <span>{{ hora_actual }}</span>
+            </div>
+        </div>
+        
+        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p><i class="fas fa-exclamation-triangle"></i> <strong>Importante:</strong> Conserve este número para su atención. Será llamado cuando sea su turno.</p>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-focus on first input
+    document.addEventListener('DOMContentLoaded', function() {
+        const cedulaInput = document.getElementById('cedula');
+        if (cedulaInput) cedulaInput.focus();
+    });
+</script>
+{% endblock %}
